@@ -12,3 +12,4 @@
 /home/nicu/Downloads/TMPS-Labs/Lab0-SOLID/CarRentalCli/obj/Debug/net8.0/CarRentalCli.pdb
 /home/nicu/Downloads/TMPS-Labs/Lab0-SOLID/CarRentalCli/obj/Debug/net8.0/CarRentalCli.genruntimeconfig.cache
 /home/nicu/Downloads/TMPS-Labs/Lab0-SOLID/CarRentalCli/obj/Debug/net8.0/ref/CarRentalCli.dll
+/home/nicu/Downloads/TMPS-Labs/Lab0-SOLID/CarRentalCli/obj/Debug/net8.0/CarRentalCli.sourcelink.json
