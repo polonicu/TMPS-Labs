@@ -1,0 +1,14 @@
+/home/nicu/Downloads/TMPS-Labs/Lab0-SOLID/CarRentalCli/bin/Debug/net8.0/CarRentalCli
+/home/nicu/Downloads/TMPS-Labs/Lab0-SOLID/CarRentalCli/bin/Debug/net8.0/CarRentalCli.deps.json
+/home/nicu/Downloads/TMPS-Labs/Lab0-SOLID/CarRentalCli/bin/Debug/net8.0/CarRentalCli.runtimeconfig.json
+/home/nicu/Downloads/TMPS-Labs/Lab0-SOLID/CarRentalCli/bin/Debug/net8.0/CarRentalCli.dll
+/home/nicu/Downloads/TMPS-Labs/Lab0-SOLID/CarRentalCli/bin/Debug/net8.0/CarRentalCli.pdb
+/home/nicu/Downloads/TMPS-Labs/Lab0-SOLID/CarRentalCli/obj/Debug/net8.0/CarRentalCli.GeneratedMSBuildEditorConfig.editorconfig
+/home/nicu/Downloads/TMPS-Labs/Lab0-SOLID/CarRentalCli/obj/Debug/net8.0/CarRentalCli.AssemblyInfoInputs.cache
+/home/nicu/Downloads/TMPS-Labs/Lab0-SOLID/CarRentalCli/obj/Debug/net8.0/CarRentalCli.AssemblyInfo.cs
+/home/nicu/Downloads/TMPS-Labs/Lab0-SOLID/CarRentalCli/obj/Debug/net8.0/CarRentalCli.csproj.CoreCompileInputs.cache
+/home/nicu/Downloads/TMPS-Labs/Lab0-SOLID/CarRentalCli/obj/Debug/net8.0/CarRentalCli.dll
+/home/nicu/Downloads/TMPS-Labs/Lab0-SOLID/CarRentalCli/obj/Debug/net8.0/refint/CarRentalCli.dll
+/home/nicu/Downloads/TMPS-Labs/Lab0-SOLID/CarRentalCli/obj/Debug/net8.0/CarRentalCli.pdb
+/home/nicu/Downloads/TMPS-Labs/Lab0-SOLID/CarRentalCli/obj/Debug/net8.0/CarRentalCli.genruntimeconfig.cache
+/home/nicu/Downloads/TMPS-Labs/Lab0-SOLID/CarRentalCli/obj/Debug/net8.0/ref/CarRentalCli.dll
