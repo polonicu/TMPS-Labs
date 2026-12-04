@@ -5,6 +5,7 @@ using CarRentalCli.Factories;
 using CarRentalCli.Models;
 using CarRentalCli.Output;
 using CarRentalCli.Pricing;
+using CarRentalCli.Security;
 using CarRentalCli.Services;
 using CarRentalCli.UI;
 
@@ -26,8 +27,12 @@ List<Vehicle> fleet =
 IVehicleRepository repository = new InMemoryVehicleRepository(fleet);
 IReceiptWriter receiptWriter = new ConsoleReceiptWriter();
 var extras = new ExtrasCatalog();
-var rentalService = new RentalService(repository, receiptWriter, extras);
-var menu = new ConsoleMenu(rentalService, extras);
+var realService = new RentalService(repository, receiptWriter, extras);
+
+// PROXY: the menu gets the proxy, which checks the role before the real service is reached.
+var session = new Session("guest", Role.Customer);
+IRentalService rentalService = new AuthorizingRentalProxy(realService, session);
+var menu = new ConsoleMenu(rentalService, extras, session);
 
 // SINGLETON: the same shared configuration object is used across the app.
 Console.WriteLine($"Welcome to {CompanyConfig.Instance.Name}, {CompanyConfig.Instance.Address}");

@@ -1,5 +1,6 @@
+using CarRentalCli.Abstractions;
 using CarRentalCli.Pricing;
-using CarRentalCli.Services;
+using CarRentalCli.Security;
 
 namespace CarRentalCli.UI;
 
@@ -11,13 +12,15 @@ public class ConsoleMenu
     private const string Divider = "==========================================";
     private const string ThinDivider = "------------------------------------------";
 
-    private readonly RentalService _rentalService;
+    private readonly IRentalService _rentalService;
     private readonly ExtrasCatalog _extras;
+    private readonly Session _session;
 
-    public ConsoleMenu(RentalService rentalService, ExtrasCatalog extras)
+    public ConsoleMenu(IRentalService rentalService, ExtrasCatalog extras, Session session)
     {
         _rentalService = rentalService;
         _extras = extras;
+        _session = session;
     }
 
     public void Run()
@@ -41,11 +44,14 @@ public class ConsoleMenu
                 case "3":
                     Return();
                     break;
+                case "4":
+                    SwitchUser();
+                    break;
                 case "0":
                     running = false;
                     break;
                 default:
-                    PrintError("Unknown option. Please choose 0, 1, 2 or 3.");
+                    PrintError("Unknown option. Please choose 0, 1, 2, 3 or 4.");
                     break;
             }
 
@@ -57,15 +63,17 @@ public class ConsoleMenu
         Console.WriteLine("Goodbye!");
     }
 
-    private static void ShowMainMenu()
+    private void ShowMainMenu()
     {
         Console.WriteLine();
         Console.WriteLine(Divider);
         Console.WriteLine("                     CAR RENTAL");
+        Console.WriteLine($"  Signed in as {_session.Name} ({_session.Role})");
         Console.WriteLine(Divider);
         Console.WriteLine("  1. Show available vehicles");
         Console.WriteLine("  2. Rent a vehicle");
-        Console.WriteLine("  3. Return a vehicle");
+        Console.WriteLine("  3. Return a vehicle (clerk only)");
+        Console.WriteLine("  4. Switch user");
         Console.WriteLine("  0. Exit");
         Console.WriteLine(Divider);
     }
@@ -110,7 +118,7 @@ public class ConsoleMenu
             Console.WriteLine();
             Console.WriteLine("Rental confirmed.");
         }
-        catch (Exception ex) when (ex is KeyNotFoundException or InvalidOperationException or ArgumentException)
+        catch (Exception ex) when (ex is KeyNotFoundException or InvalidOperationException or ArgumentException or UnauthorizedAccessException)
         {
             PrintError(ex.Message);
         }
@@ -129,10 +137,23 @@ public class ConsoleMenu
             Console.WriteLine();
             Console.WriteLine("Vehicle returned. Thank you!");
         }
-        catch (Exception ex) when (ex is KeyNotFoundException or InvalidOperationException)
+        catch (Exception ex) when (ex is KeyNotFoundException or InvalidOperationException or UnauthorizedAccessException)
         {
             PrintError(ex.Message);
         }
+    }
+
+    private void SwitchUser()
+    {
+        Console.WriteLine("SWITCH USER");
+        Console.WriteLine(ThinDivider);
+
+        string role = ReadInput("Role (customer / clerk): ");
+
+        if (Enum.TryParse(role, ignoreCase: true, out Role parsed) && Enum.IsDefined(parsed))
+            _session.SignInAs(parsed == Role.Clerk ? "clerk" : "guest", parsed);
+        else
+            PrintError("Unknown role.");
     }
 
     private static string ReadInput(string prompt)

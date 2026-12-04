@@ -8,7 +8,7 @@ namespace CarRentalCli.Services;
 /// Business logic for renting and returning vehicles.
 /// Depends only on abstractions (IVehicleRepository, IReceiptWriter), not on concrete classes.
 /// </summary>
-public class RentalService
+public class RentalService : IRentalService
 {
     private readonly IVehicleRepository _repository;
     private readonly IReceiptWriter _receiptWriter;
