@@ -8,7 +8,7 @@ namespace CarRentalCli.Output;
 /// </summary>
 public class Receipt
 {
-    public Receipt(string companyName, string vehicle, string category, int days, decimal total, string currency)
+    public Receipt(string companyName, string vehicle, string category, int days, decimal total, string currency, IReadOnlyList<string> lines)
     {
         CompanyName = companyName;
         Vehicle = vehicle;
@@ -16,6 +16,7 @@ public class Receipt
         Days = days;
         Total = total;
         Currency = currency;
+        Lines = lines;
     }
 
     public string CompanyName { get; }
@@ -24,6 +25,7 @@ public class Receipt
     public int Days { get; }
     public decimal Total { get; }
     public string Currency { get; }
+    public IReadOnlyList<string> Lines { get; }
 
     public string Render()
     {
@@ -36,6 +38,8 @@ public class Receipt
         sb.AppendLine($"  Vehicle:  {Vehicle}");
         sb.AppendLine($"  Type:     {Category}");
         sb.AppendLine($"  Days:     {Days}");
+        foreach (string line in Lines)
+            sb.AppendLine($"    - {line}");
         sb.AppendLine($"  Total:    {Total:F2} {Currency}");
         sb.Append(divider);
         return sb.ToString();

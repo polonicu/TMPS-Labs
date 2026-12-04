@@ -1,3 +1,4 @@
+using CarRentalCli.Pricing;
 using CarRentalCli.Services;
 
 namespace CarRentalCli.UI;
@@ -11,10 +12,12 @@ public class ConsoleMenu
     private const string ThinDivider = "------------------------------------------";
 
     private readonly RentalService _rentalService;
+    private readonly ExtrasCatalog _extras;
 
-    public ConsoleMenu(RentalService rentalService)
+    public ConsoleMenu(RentalService rentalService, ExtrasCatalog extras)
     {
         _rentalService = rentalService;
+        _extras = extras;
     }
 
     public void Run()
@@ -97,13 +100,17 @@ public class ConsoleMenu
             return;
         }
 
+        Console.WriteLine("Extras: " + string.Join(", ", _extras.Available.Select(e => $"{e.Code} = {e.Label}")));
+        string[] extras = ReadInput("Extra codes, comma separated (Enter for none): ")
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
         try
         {
-            _rentalService.Rent(id, days);
+            _rentalService.Rent(id, days, extras);
             Console.WriteLine();
             Console.WriteLine("Rental confirmed.");
         }
-        catch (Exception ex) when (ex is KeyNotFoundException or InvalidOperationException or ArgumentOutOfRangeException)
+        catch (Exception ex) when (ex is KeyNotFoundException or InvalidOperationException or ArgumentException)
         {
             PrintError(ex.Message);
         }

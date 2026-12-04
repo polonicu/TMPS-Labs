@@ -1,5 +1,6 @@
 using CarRentalCli.Abstractions;
 using CarRentalCli.Models;
+using CarRentalCli.Pricing;
 
 namespace CarRentalCli.Output;
 
@@ -8,12 +9,12 @@ namespace CarRentalCli.Output;
 /// </summary>
 public class ConsoleReceiptWriter : IReceiptWriter
 {
-    public void Write(Vehicle vehicle, int days, decimal total)
+    public void Write(Vehicle vehicle, int days, IPriceQuote quote)
     {
         Receipt receipt = new ReceiptBuilder()
             .ForVehicle(vehicle)
             .ForDays(days)
-            .WithTotal(total)
+            .WithQuote(quote)
             .Build();
 
         Console.WriteLine();

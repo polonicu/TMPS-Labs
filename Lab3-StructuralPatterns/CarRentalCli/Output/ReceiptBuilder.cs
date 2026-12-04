@@ -1,5 +1,6 @@
 using CarRentalCli.Config;
 using CarRentalCli.Models;
+using CarRentalCli.Pricing;
 
 namespace CarRentalCli.Output;
 
@@ -13,7 +14,7 @@ public class ReceiptBuilder
     private readonly CompanyConfig _config;
     private Vehicle? _vehicle;
     private int _days;
-    private decimal _total;
+    private IPriceQuote? _quote;
 
     public ReceiptBuilder()
     {
@@ -33,9 +34,9 @@ public class ReceiptBuilder
         return this;
     }
 
-    public ReceiptBuilder WithTotal(decimal total)
+    public ReceiptBuilder WithQuote(IPriceQuote quote)
     {
-        _total = total;
+        _quote = quote;
         return this;
     }
 
@@ -47,12 +48,16 @@ public class ReceiptBuilder
         if (_days < 1)
             throw new InvalidOperationException("A receipt needs at least one day.");
 
+        if (_quote is null)
+            throw new InvalidOperationException("A receipt needs a price quote.");
+
         return new Receipt(
             _config.Name,
             $"{_vehicle.Make} {_vehicle.Model} ({_vehicle.Id})",
             _vehicle.Category,
             _days,
-            _total,
-            _config.Currency);
+            _quote.Total,
+            _config.Currency,
+            _quote.Lines);
     }
 }

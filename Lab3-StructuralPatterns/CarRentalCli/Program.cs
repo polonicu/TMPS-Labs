@@ -4,6 +4,7 @@ using CarRentalCli.Data;
 using CarRentalCli.Factories;
 using CarRentalCli.Models;
 using CarRentalCli.Output;
+using CarRentalCli.Pricing;
 using CarRentalCli.Services;
 using CarRentalCli.UI;
 
@@ -24,8 +25,9 @@ List<Vehicle> fleet =
 // DEPENDENCY INJECTION: concrete classes are created here and passed in.
 IVehicleRepository repository = new InMemoryVehicleRepository(fleet);
 IReceiptWriter receiptWriter = new ConsoleReceiptWriter();
-var rentalService = new RentalService(repository, receiptWriter);
-var menu = new ConsoleMenu(rentalService);
+var extras = new ExtrasCatalog();
+var rentalService = new RentalService(repository, receiptWriter, extras);
+var menu = new ConsoleMenu(rentalService, extras);
 
 // SINGLETON: the same shared configuration object is used across the app.
 Console.WriteLine($"Welcome to {CompanyConfig.Instance.Name}, {CompanyConfig.Instance.Address}");

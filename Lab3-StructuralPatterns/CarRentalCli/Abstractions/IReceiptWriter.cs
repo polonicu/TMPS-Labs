@@ -1,4 +1,5 @@
 using CarRentalCli.Models;
+using CarRentalCli.Pricing;
 
 namespace CarRentalCli.Abstractions;
 
@@ -8,5 +9,5 @@ namespace CarRentalCli.Abstractions;
 /// </summary>
 public interface IReceiptWriter
 {
-    void Write(Vehicle vehicle, int days, decimal total);
+    void Write(Vehicle vehicle, int days, IPriceQuote quote);
 }
