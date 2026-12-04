@@ -1,6 +1,7 @@
 using CarRentalCli.Abstractions;
 using CarRentalCli.Config;
 using CarRentalCli.Data;
+using CarRentalCli.Demo;
 using CarRentalCli.Factories;
 using System.Globalization;
 using CarRentalCli.Logging;
@@ -39,6 +40,12 @@ var realService = new RentalService(repository, receiptWriter, extras, rentalLog
 // PROXY: the menu gets the proxy, which checks the role before the real service is reached.
 var session = new Session("guest", Role.Customer);
 IRentalService rentalService = new AuthorizingRentalProxy(realService, session);
+if (args.Contains("--demo"))
+{
+    new StructuralDemo(rentalService, session, extras, fleet[3], "rentals.csv").Run();
+    return;
+}
+
 var menu = new ConsoleMenu(rentalService, extras, session);
 
 // SINGLETON: the same shared configuration object is used across the app.
