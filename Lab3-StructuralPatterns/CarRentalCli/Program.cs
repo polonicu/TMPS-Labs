@@ -2,6 +2,9 @@ using CarRentalCli.Abstractions;
 using CarRentalCli.Config;
 using CarRentalCli.Data;
 using CarRentalCli.Factories;
+using System.Globalization;
+using CarRentalCli.Logging;
+using CsvHelper;
 using CarRentalCli.Models;
 using CarRentalCli.Output;
 using CarRentalCli.Pricing;
@@ -27,7 +30,11 @@ List<Vehicle> fleet =
 IVehicleRepository repository = new InMemoryVehicleRepository(fleet);
 IReceiptWriter receiptWriter = new ConsoleReceiptWriter();
 var extras = new ExtrasCatalog();
-var realService = new RentalService(repository, receiptWriter, extras);
+// ADAPTER: CsvHelper's CsvWriter is adapted to our IRentalLog. A new file is written on every run.
+using var csvWriter = new CsvWriter(new StreamWriter("rentals.csv"), CultureInfo.InvariantCulture);
+IRentalLog rentalLog = new CsvRentalLogAdapter(csvWriter);
+
+var realService = new RentalService(repository, receiptWriter, extras, rentalLog);
 
 // PROXY: the menu gets the proxy, which checks the role before the real service is reached.
 var session = new Session("guest", Role.Customer);

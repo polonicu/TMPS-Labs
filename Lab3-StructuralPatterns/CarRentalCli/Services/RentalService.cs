@@ -6,19 +6,21 @@ namespace CarRentalCli.Services;
 
 /// <summary>
 /// Business logic for renting and returning vehicles.
-/// Depends only on abstractions (IVehicleRepository, IReceiptWriter), not on concrete classes.
+/// Depends only on abstractions (IVehicleRepository, IReceiptWriter, IRentalLog), not on concrete classes.
 /// </summary>
 public class RentalService : IRentalService
 {
     private readonly IVehicleRepository _repository;
     private readonly IReceiptWriter _receiptWriter;
     private readonly ExtrasCatalog _extras;
+    private readonly IRentalLog _log;
 
-    public RentalService(IVehicleRepository repository, IReceiptWriter receiptWriter, ExtrasCatalog extras)
+    public RentalService(IVehicleRepository repository, IReceiptWriter receiptWriter, ExtrasCatalog extras, IRentalLog log)
     {
         _repository = repository;
         _receiptWriter = receiptWriter;
         _extras = extras;
+        _log = log;
     }
 
     public IReadOnlyList<Vehicle> GetAvailableVehicles() =>
@@ -38,6 +40,7 @@ public class RentalService : IRentalService
         vehicle.IsAvailable = false;
         _repository.Update(vehicle);
         _receiptWriter.Write(vehicle, days, quote);
+        _log.Record(vehicle, days, quote.Total);
 
         return quote.Total;
     }
