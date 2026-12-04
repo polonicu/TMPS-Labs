@@ -6,9 +6,9 @@ The car rental console application from Labs #0 and #1, extended with three stru
 
 | Pattern | Where | What it does here |
 |---|---|---|
-| Decorator | `CarRentalCli/Pricing/` | Rental extras (GPS, child seat, full insurance) wrap a price quote and add to it. Any combination can be stacked at runtime. |
-| Proxy | `CarRentalCli/Security/AuthorizingRentalProxy.cs` | Stands in for `RentalService`, checks the user's role, then delegates. Only clerks can take a vehicle back. |
-| Adapter | `CarRentalCli/Logging/CsvRentalLogAdapter.cs` | Adapts the third-party `CsvHelper.CsvWriter` to our `IRentalLog` interface and writes a CSV ledger. |
+| Decorator | `CarRentalCli/Patterns/Decorator.cs`, `ExtrasCatalog.cs` | Rental extras (GPS, child seat, full insurance) wrap a price quote and add to it. Any combination can be stacked at runtime. |
+| Proxy | `CarRentalCli/Patterns/Proxy.cs` | Stands in for `RentalService`, checks the user's role, then delegates. Only clerks can take a vehicle back. |
+| Adapter | `CarRentalCli/Patterns/Adapter.cs` | Adapts the third-party `CsvHelper.CsvWriter` to our `IRentalLog` interface and writes a CSV ledger. |
 
 Patterns from Lab #1 that are reused: Factory Method (builds the fleet), Builder (builds the receipt, now with the quote lines), Singleton (company settings).
 

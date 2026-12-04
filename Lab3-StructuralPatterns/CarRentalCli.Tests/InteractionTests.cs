@@ -1,12 +1,6 @@
 using System.Globalization;
-using CarRentalCli.Abstractions;
-using CarRentalCli.Data;
-using CarRentalCli.Factories;
-using CarRentalCli.Logging;
-using CarRentalCli.Models;
-using CarRentalCli.Pricing;
-using CarRentalCli.Security;
-using CarRentalCli.Services;
+using CarRentalCli.Domain;
+using CarRentalCli.Patterns;
 using CsvHelper;
 
 namespace CarRentalCli.Tests;

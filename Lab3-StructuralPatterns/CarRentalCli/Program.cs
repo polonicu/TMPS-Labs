@@ -1,17 +1,8 @@
-using CarRentalCli.Abstractions;
-using CarRentalCli.Config;
-using CarRentalCli.Data;
-using CarRentalCli.Demo;
-using CarRentalCli.Factories;
+using CarRentalCli.Domain;
+using CarRentalCli.Client;
 using System.Globalization;
-using CarRentalCli.Logging;
+using CarRentalCli.Patterns;
 using CsvHelper;
-using CarRentalCli.Models;
-using CarRentalCli.Output;
-using CarRentalCli.Pricing;
-using CarRentalCli.Security;
-using CarRentalCli.Services;
-using CarRentalCli.UI;
 
 // FACTORY METHOD: each factory decides how its vehicles are created.
 VehicleFactory carFactory = new CarFactory();

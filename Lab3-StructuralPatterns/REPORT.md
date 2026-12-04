@@ -10,17 +10,12 @@ Folder structure:
 
 ```
 CarRentalCli/
-  Abstractions/   IRentalService, IRentalLog, IReceiptWriter, IVehicleRepository
-  Models/         Vehicle, Car, Truck
-  Factories/      VehicleFactory, CarFactory, TruckFactory      (Lab 1)
-  Config/         CompanyConfig                                 (Lab 1)
-  Output/         Receipt, ReceiptBuilder, ConsoleReceiptWriter (Lab 1)
-  Pricing/        Decorator pattern
-  Security/       Proxy pattern
-  Logging/        Adapter pattern
-  Services/       RentalService
-  UI/, Demo/      client code
-CarRentalCli.Tests/
+  Domain/     the Lab 1 application: Vehicles (Vehicle, Car, Truck), VehicleFactories (Factory Method),
+              Receipts (Builder), CompanyConfig (Singleton), Interfaces, InMemoryVehicleRepository, RentalService
+  Patterns/   Decorator.cs, ExtrasCatalog.cs, Proxy.cs, Adapter.cs   <- the three patterns of this lab
+  Client/     ConsoleMenu, Demo
+  Program.cs
+CarRentalCli.Tests/   DecoratorTests, ProxyTests, AdapterTests, InteractionTests
 ```
 
 ## 2. Patterns
@@ -69,7 +64,7 @@ classDiagram
     RentalService ..> IPriceQuote : uses
 ```
 
-**Code** - [`Pricing/QuoteDecorator.cs`](CarRentalCli/Pricing/QuoteDecorator.cs) and [`Pricing/GpsDecorator.cs`](CarRentalCli/Pricing/GpsDecorator.cs)
+**Code** - [`Patterns/Decorator.cs`](CarRentalCli/Patterns/Decorator.cs)
 
 ```csharp
 public abstract class QuoteDecorator : IPriceQuote
@@ -102,7 +97,7 @@ public class GpsDecorator : QuoteDecorator
 
 The decorator implements the same `IPriceQuote` as the thing it wraps and calls the wrapped quote before adding its own cost, so decorators can be nested in any depth and the client never knows how many layers there are. `ExtrasCatalog` finds every class marked with `[QuoteExtra]` by itself, so a new extra is one new class and no existing file changes.
 
-**Unit tests** ([`Pricing/DecoratorTests.cs`](CarRentalCli.Tests/Pricing/DecoratorTests.cs))
+**Unit tests** ([`DecoratorTests.cs`](CarRentalCli.Tests/DecoratorTests.cs))
 
 | Test | What it checks |
 |---|---|
@@ -149,7 +144,7 @@ classDiagram
     ConsoleMenu --> IRentalService : Client
 ```
 
-**Code** - [`Security/AuthorizingRentalProxy.cs`](CarRentalCli/Security/AuthorizingRentalProxy.cs)
+**Code** - [`Patterns/Proxy.cs`](CarRentalCli/Patterns/Proxy.cs)
 
 ```csharp
 public decimal Rent(string vehicleId, int days, IReadOnlyCollection<string>? extras = null) =>
@@ -170,7 +165,7 @@ private void Require(Role needed, string action)
 
 The check runs before the delegate call, so a forbidden call never reaches the real service, and an allowed call is passed through with the same arguments and result. The menu holds an `IRentalService`, so it works the same with or without the proxy.
 
-**Unit tests** ([`Security/ProxyTests.cs`](CarRentalCli.Tests/Security/ProxyTests.cs), with a hand-written spy as the stub)
+**Unit tests** ([`ProxyTests.cs`](CarRentalCli.Tests/ProxyTests.cs), with a hand-written spy as the stub)
 
 | Test | What it checks |
 |---|---|
@@ -217,7 +212,7 @@ classDiagram
     RentalService --> IRentalLog : Client
 ```
 
-**Code** - [`Logging/CsvRentalLogAdapter.cs`](CarRentalCli/Logging/CsvRentalLogAdapter.cs)
+**Code** - [`Patterns/Adapter.cs`](CarRentalCli/Patterns/Adapter.cs)
 
 ```csharp
 public class CsvRentalLogAdapter : IRentalLog
@@ -249,7 +244,7 @@ public class CsvRentalLogAdapter : IRentalLog
 
 `Record` translates our three arguments into the `LogRow` and the four-step call sequence the library expects. `RentalService` only knows `IRentalLog`; replacing CsvHelper with a database or JSON log means a new adapter and no change to the service.
 
-**Unit tests** ([`Logging/AdapterTests.cs`](CarRentalCli.Tests/Logging/AdapterTests.cs), the real `CsvWriter` writes to a `StringWriter`)
+**Unit tests** ([`AdapterTests.cs`](CarRentalCli.Tests/AdapterTests.cs), the real `CsvWriter` writes to a `StringWriter`)
 
 | Test | What it checks |
 |---|---|
