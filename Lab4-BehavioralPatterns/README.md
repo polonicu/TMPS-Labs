@@ -1,25 +1,31 @@
-# Laboratory Work #3 - Structural Design Patterns
+# Laboratory Work #4 - Behavioral Design Patterns
 
-The car rental console application from Labs #0 and #1, extended with three structural patterns that work together.
+The car rental console application from Labs #0, #1 and #3, extended with three behavioral patterns that work together.
 
 ## Patterns implemented
 
 | Pattern | Where | What it does here |
 |---|---|---|
-| Decorator | `CarRentalCli/Patterns/Decorator.cs`, `ExtrasCatalog.cs` | Rental extras (GPS, child seat, full insurance) wrap a price quote and add to it. Any combination can be stacked at runtime. |
-| Proxy | `CarRentalCli/Patterns/Proxy.cs` | Stands in for `RentalService`, checks the user's role, then delegates. Only clerks can take a vehicle back. |
-| Adapter | `CarRentalCli/Patterns/Adapter.cs` | Adapts the third-party `CsvHelper.CsvWriter` to our `IRentalLog` interface and writes a CSV ledger. |
+| State | `CarRentalCli/Patterns/State.cs` | A vehicle is Available, Rented or in Maintenance. Each state class decides which actions are allowed and what the next state is. |
+| Observer | `CarRentalCli/Patterns/Observer.cs` | A vehicle announces every state change. An audit log and a maintenance alert subscribe and unsubscribe while the program runs. |
+| Command | `CarRentalCli/Patterns/Command.cs` | Rent, return, send to maintenance and finish maintenance are command objects with `Execute()` and `Undo()`. An invoker keeps the history. |
 
-Patterns from Lab #1 that are reused: Factory Method (builds the fleet), Builder (builds the receipt, now with the quote lines), Singleton (company settings).
+Everything from Lab #3 is kept: Decorator (rental extras), Proxy (role check), Adapter (CSV ledger), plus Factory Method, Builder and Singleton from Lab #1.
 
-Path through all patterns: `ConsoleMenu -> AuthorizingRentalProxy -> RentalService -> ExtrasCatalog/Decorators -> ReceiptBuilder -> CsvRentalLogAdapter`.
+Path through the patterns: `ConsoleMenu -> CommandInvoker -> RentCommand -> AuthorizingRentalProxy -> RentalService -> Vehicle (State change) -> Observers`.
+
+Behavior that changes at runtime: vehicle states (menu options 2, 3, 4, 5), user role (option 8), and undo (option 6). Observers can be subscribed and unsubscribed at runtime (see the demo).
 
 ## Patterns not implemented (for reference)
 
-- **Facade:** One simple class in front of a complex subsystem. A `RentalDesk` could hide the repository, pricing, receipts and log behind `Rent()`. Here `RentalService` already plays that role, so a facade would only add a layer.
-- **Bridge:** Splits an abstraction from its implementation so both vary alone, for example `Vehicle` types (car, truck) times `Pricing` implementations. It pays off when both sides really have several variants.
-- **Composite:** Treats one object and a group the same way, for example a `FleetGroup` of vehicles with a total price. Fits tree structures.
-- **Flyweight:** Shares common state between many small objects, for example one shared `VehicleModelInfo` for thousands of cars of the same model. Needed only when memory is a problem.
+- **Chain of Responsibility:** A request passes along handlers until one handles it, for example approval of a long rental by clerk, then manager, then owner.
+- **Interpreter (good to know):** Defines a small grammar and evaluates sentences, for example a rental rule like `days > 7 and category = Truck`.
+- **Iterator:** Walks a collection without exposing how it is stored, for example a custom traversal of the fleet by category.
+- **Mediator:** Objects talk through one central object instead of to each other, for example a dispatcher between vehicles, clerks and customers.
+- **Memento:** Saves and restores an object's state without exposing it, for example a snapshot of the whole fleet. Undo here is done with commands instead.
+- **Strategy:** Interchangeable algorithms chosen at runtime, for example standard, weekend and loyalty pricing.
+- **Template Method:** The base class fixes the order of an algorithm and subclasses fill in steps, for example one receipt layout with different header and footer steps.
+- **Visitor:** Adds an operation to a class hierarchy through `accept/visit` double dispatch, for example a yearly maintenance cost report over cars and trucks.
 
 ## Running
 
@@ -46,5 +52,3 @@ One command from this folder:
 ```
 dotnet test
 ```
-
-CsvHelper is pinned to 33.1.0. Version 34 is a rewrite with a different API.
