@@ -69,3 +69,83 @@ public class StructuralDemo
         }
     }
 }
+
+/// <summary>
+/// A scripted run that shows the three behavioral patterns and one path through all of them:
+/// Command -> Proxy -> RentalService -> State change -> Observers (plus Decorator, Builder and Adapter from earlier labs).
+/// </summary>
+public class BehavioralDemo
+{
+    private readonly IRentalService _service;
+    private readonly Session _session;
+    private readonly CommandInvoker _invoker;
+    private readonly IReadOnlyList<Vehicle> _fleet;
+    private readonly IVehicleObserver _audit;
+
+    public BehavioralDemo(IRentalService service, Session session, CommandInvoker invoker, IReadOnlyList<Vehicle> fleet, IVehicleObserver audit)
+    {
+        _service = service;
+        _session = session;
+        _invoker = invoker;
+        _fleet = fleet;
+        _audit = audit;
+    }
+
+    public void Run()
+    {
+        _session.SignInAs("clerk", Role.Clerk);
+        var car = _fleet[0];
+
+        Section("5. STATE: Available -> Rented -> Available -> Maintenance -> Available");
+        car.Rent();
+        Try("rent C1 again", () => car.Rent());
+        car.Return();
+        car.SendToMaintenance();
+        Try("rent C1 while in maintenance", () => car.Rent());
+        car.FinishMaintenance();
+
+        Section("6. OBSERVER: unsubscribe and subscribe the audit observer at runtime");
+        foreach (var vehicle in _fleet) vehicle.Unsubscribe(_audit);
+        Console.WriteLine("  audit is unsubscribed, renting and returning C2 prints no audit line:");
+        _fleet[1].Rent();
+        _fleet[1].Return();
+        foreach (var vehicle in _fleet) vehicle.Subscribe(_audit);
+        Console.WriteLine("  audit is subscribed again:");
+        _fleet[1].Rent();
+        _fleet[1].Return();
+
+        Section("7. COMMAND -> PROXY -> SERVICE -> STATE -> OBSERVERS");
+        _invoker.Run(new RentCommand(_service, "T1", 2, ["gps"]));
+        _invoker.Run(new SendToMaintenanceCommand(_service, "C3"));
+        Console.WriteLine("  history: " + string.Join(" | ", _invoker.History));
+
+        Console.WriteLine("  undo twice:");
+        Console.WriteLine($"  undone: {_invoker.UndoLast()}");
+        Console.WriteLine($"  undone: {_invoker.UndoLast()}");
+        Console.WriteLine($"  history now has {_invoker.History.Count} entries");
+
+        Section("8. PROXY still guards the commands");
+        _session.SignInAs("guest", Role.Customer);
+        Try("customer sends C3 to maintenance", () => _invoker.Run(new SendToMaintenanceCommand(_service, "C3")));
+        Console.WriteLine($"  history has {_invoker.History.Count} entries, C3 is {_fleet[2].State.Name}");
+    }
+
+    private static void Section(string title)
+    {
+        Console.WriteLine();
+        Console.WriteLine(title);
+        Console.WriteLine(new string('-', title.Length));
+    }
+
+    private static void Try(string what, Action action)
+    {
+        try
+        {
+            action();
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or UnauthorizedAccessException)
+        {
+            Console.WriteLine($"  {what}: REJECTED - {ex.Message}");
+        }
+    }
+}

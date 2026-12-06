@@ -1,7 +1,7 @@
 using CarRentalCli.Domain;
+using CarRentalCli.Patterns;
 using CarRentalCli.Client;
 using System.Globalization;
-using CarRentalCli.Patterns;
 using CsvHelper;
 
 // FACTORY METHOD: each factory decides how its vehicles are created.
@@ -31,13 +31,26 @@ var realService = new RentalService(repository, receiptWriter, extras, rentalLog
 // PROXY: the menu gets the proxy, which checks the role before the real service is reached.
 var session = new Session("guest", Role.Customer);
 IRentalService rentalService = new AuthorizingRentalProxy(realService, session);
+// OBSERVER: observers subscribe to every vehicle. Vehicle.Unsubscribe removes them again.
+var audit = new AuditLogObserver(Console.Out);
+var alert = new MaintenanceAlertObserver(Console.Out);
+foreach (var vehicle in fleet)
+{
+    vehicle.Subscribe(audit);
+    vehicle.Subscribe(alert);
+}
+
+// COMMAND: every user action goes through the invoker, which keeps the history for undo.
+var invoker = new CommandInvoker();
+
 if (args.Contains("--demo"))
 {
     new StructuralDemo(rentalService, session, extras, fleet[3], "rentals.csv").Run();
+    new BehavioralDemo(rentalService, session, invoker, fleet, audit).Run();
     return;
 }
 
-var menu = new ConsoleMenu(rentalService, extras, session);
+var menu = new ConsoleMenu(rentalService, extras, session, invoker);
 
 // SINGLETON: the same shared configuration object is used across the app.
 Console.WriteLine($"Welcome to {CompanyConfig.Instance.Name}, {CompanyConfig.Instance.Address}");

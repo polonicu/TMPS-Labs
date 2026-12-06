@@ -9,7 +9,7 @@ public class ProxyTests
     {
         public List<string> Calls { get; } = [];
 
-        public IReadOnlyList<Vehicle> GetAvailableVehicles() => [];
+        public IReadOnlyList<Vehicle> GetFleet() => [];
 
         public decimal Rent(string vehicleId, int days, IReadOnlyCollection<string>? extras = null)
         {
@@ -18,6 +18,10 @@ public class ProxyTests
         }
 
         public void Return(string vehicleId) => Calls.Add($"return {vehicleId}");
+        public void CancelRental(string vehicleId) => Calls.Add($"cancel {vehicleId}");
+        public void Reinstate(string vehicleId) => Calls.Add($"reinstate {vehicleId}");
+        public void SendToMaintenance(string vehicleId) => Calls.Add($"maintenance {vehicleId}");
+        public void FinishMaintenance(string vehicleId) => Calls.Add($"finish {vehicleId}");
     }
 
     [Fact]
@@ -49,6 +53,19 @@ public class ProxyTests
 
         Assert.Equal(99m, proxy.Rent("C1", 2));
         Assert.Equal(["rent C1 2"], spy.Calls);
+    }
+
+    [Fact]
+    public void Customer_cannot_manage_maintenance_but_can_cancel_their_own_rental()
+    {
+        var spy = new SpyService();
+        IRentalService proxy = new AuthorizingRentalProxy(spy, new Session("guest", Role.Customer));
+
+        Assert.Throws<UnauthorizedAccessException>(() => proxy.SendToMaintenance("C1"));
+        Assert.Throws<UnauthorizedAccessException>(() => proxy.FinishMaintenance("C1"));
+        proxy.CancelRental("C1");
+
+        Assert.Equal(["cancel C1"], spy.Calls);
     }
 
     [Fact]

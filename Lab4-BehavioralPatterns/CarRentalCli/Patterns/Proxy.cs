@@ -37,7 +37,7 @@ public class Session : ICurrentUser
 /// <summary>
 /// PROXY (protection proxy).
 /// Stands in for the real IRentalService with the same interface. It checks the user's role and
-/// only then delegates. Customers may browse and rent; only clerks may take a vehicle back.
+/// only then delegates. Customers may browse and rent; only clerks may take a vehicle back or manage maintenance.
 /// Allowed calls pass through unchanged, so RentalService has no security code in it.
 /// </summary>
 public class AuthorizingRentalProxy : IRentalService
@@ -51,7 +51,7 @@ public class AuthorizingRentalProxy : IRentalService
         _user = user;
     }
 
-    public IReadOnlyList<Vehicle> GetAvailableVehicles() => _inner.GetAvailableVehicles();
+    public IReadOnlyList<Vehicle> GetFleet() => _inner.GetFleet();
 
     public decimal Rent(string vehicleId, int days, IReadOnlyCollection<string>? extras = null) =>
         _inner.Rent(vehicleId, days, extras);
@@ -60,6 +60,26 @@ public class AuthorizingRentalProxy : IRentalService
     {
         Require(Role.Clerk, "return a vehicle");
         _inner.Return(vehicleId);
+    }
+
+    public void CancelRental(string vehicleId) => _inner.CancelRental(vehicleId);
+
+    public void Reinstate(string vehicleId)
+    {
+        Require(Role.Clerk, "reinstate a rental");
+        _inner.Reinstate(vehicleId);
+    }
+
+    public void SendToMaintenance(string vehicleId)
+    {
+        Require(Role.Clerk, "send a vehicle to maintenance");
+        _inner.SendToMaintenance(vehicleId);
+    }
+
+    public void FinishMaintenance(string vehicleId)
+    {
+        Require(Role.Clerk, "finish maintenance");
+        _inner.FinishMaintenance(vehicleId);
     }
 
     private void Require(Role needed, string action)

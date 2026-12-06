@@ -29,9 +29,13 @@ public interface IReceiptWriter
 /// </summary>
 public interface IRentalService
 {
-    IReadOnlyList<Vehicle> GetAvailableVehicles();
+    IReadOnlyList<Vehicle> GetFleet();
     decimal Rent(string vehicleId, int days, IReadOnlyCollection<string>? extras = null);
     void Return(string vehicleId);
+    void CancelRental(string vehicleId);
+    void Reinstate(string vehicleId);
+    void SendToMaintenance(string vehicleId);
+    void FinishMaintenance(string vehicleId);
 }
 
 /// <summary>

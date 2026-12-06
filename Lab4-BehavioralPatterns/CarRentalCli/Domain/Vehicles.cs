@@ -1,12 +1,18 @@
+using CarRentalCli.Patterns;
+
 namespace CarRentalCli.Domain;
 
 /// <summary>
-/// Base class for all rentable vehicles.
+/// Base class for all rentable vehicles. It is also the STATE context: it holds the current state
+/// and forwards Rent/Return/maintenance calls to it. It is also the OBSERVER subject: every
+/// state change is announced to the subscribed observers.
 /// Liskov rule: any subclass must be usable wherever a Vehicle is expected,
 /// so CalculateRentalCost must return a positive amount for any valid day count.
 /// </summary>
-public abstract class Vehicle
+public abstract class Vehicle : IVehicleSubject
 {
+    private readonly List<IVehicleObserver> _observers = [];
+
     protected Vehicle(string id, string make, string model, decimal dailyRate)
     {
         if (dailyRate <= 0)
@@ -22,7 +28,35 @@ public abstract class Vehicle
     public string Make { get; }
     public string Model { get; }
     public decimal DailyRate { get; }
-    public bool IsAvailable { get; set; } = true;
+    public IVehicleState State { get; private set; } = new AvailableState();
+    public bool IsAvailable => State.IsAvailable;
+
+    public void Rent() => State.Rent(this);
+    public void Return() => State.Return(this);
+    public void SendToMaintenance() => State.SendToMaintenance(this);
+    public void FinishMaintenance() => State.FinishMaintenance(this);
+
+    internal void TransitionTo(IVehicleState next)
+    {
+        string from = State.Name;
+        State = next;
+        Notify(from, next.Name);
+    }
+
+    public void Subscribe(IVehicleObserver observer)
+    {
+        if (!_observers.Contains(observer))
+            _observers.Add(observer);
+    }
+
+    public void Unsubscribe(IVehicleObserver observer) => _observers.Remove(observer);
+
+    private void Notify(string from, string to)
+    {
+        // Iterate over a copy so an observer may unsubscribe itself while being notified.
+        foreach (var observer in _observers.ToList())
+            observer.OnStateChanged(this, from, to);
+    }
 
     public abstract string Category { get; }
 
@@ -39,7 +73,7 @@ public abstract class Vehicle
     }
 
     public override string ToString() =>
-        $"{Id}: {Make} {Model} ({Category}) - {DailyRate:F2}/day - {(IsAvailable ? "available" : "rented")}";
+        $"{Id}: {Make} {Model} ({Category}) - {DailyRate:F2}/day - {State.Name.ToLowerInvariant()}";
 }
 
 /// <summary>

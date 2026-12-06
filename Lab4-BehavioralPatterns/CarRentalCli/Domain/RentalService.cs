@@ -3,7 +3,8 @@ using CarRentalCli.Patterns;
 namespace CarRentalCli.Domain;
 
 /// <summary>
-/// Business logic for renting and returning vehicles.
+/// Business logic for renting, returning and servicing vehicles. The rules about which change is
+/// allowed live in the vehicle's state classes, not here.
 /// Depends only on abstractions (IVehicleRepository, IReceiptWriter, IRentalLog), not on concrete classes.
 /// </summary>
 public class RentalService : IRentalService
@@ -21,21 +22,17 @@ public class RentalService : IRentalService
         _log = log;
     }
 
-    public IReadOnlyList<Vehicle> GetAvailableVehicles() =>
-        _repository.GetAll().Where(v => v.IsAvailable).ToList();
+    public IReadOnlyList<Vehicle> GetFleet() => _repository.GetAll();
 
     public decimal Rent(string vehicleId, int days, IReadOnlyCollection<string>? extras = null)
     {
         var vehicle = _repository.FindById(vehicleId)
             ?? throw new KeyNotFoundException($"No vehicle with ID '{vehicleId}'.");
 
-        if (!vehicle.IsAvailable)
-            throw new InvalidOperationException($"Vehicle {vehicleId} is already rented.");
-
         // Quote first: if the days or an extra are invalid, nothing is changed.
         IPriceQuote quote = _extras.Quote(vehicle, days, extras);
 
-        vehicle.IsAvailable = false;
+        vehicle.Rent();
         _repository.Update(vehicle);
         _receiptWriter.Write(vehicle, days, quote);
         _log.Record(vehicle, days, quote.Total);
@@ -43,15 +40,22 @@ public class RentalService : IRentalService
         return quote.Total;
     }
 
-    public void Return(string vehicleId)
+    public void Return(string vehicleId) => Change(vehicleId, v => v.Return());
+
+    public void CancelRental(string vehicleId) => Change(vehicleId, v => v.Return());
+
+    public void Reinstate(string vehicleId) => Change(vehicleId, v => v.Rent());
+
+    public void SendToMaintenance(string vehicleId) => Change(vehicleId, v => v.SendToMaintenance());
+
+    public void FinishMaintenance(string vehicleId) => Change(vehicleId, v => v.FinishMaintenance());
+
+    private void Change(string vehicleId, Action<Vehicle> transition)
     {
         var vehicle = _repository.FindById(vehicleId)
             ?? throw new KeyNotFoundException($"No vehicle with ID '{vehicleId}'.");
 
-        if (vehicle.IsAvailable)
-            throw new InvalidOperationException($"Vehicle {vehicleId} is not currently rented.");
-
-        vehicle.IsAvailable = true;
+        transition(vehicle);
         _repository.Update(vehicle);
     }
 }
